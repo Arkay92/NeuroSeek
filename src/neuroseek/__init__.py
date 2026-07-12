@@ -8,5 +8,4 @@ __all__ = [
     "Condition", "Fact", "NeuroSeekConfig", "NeuroSymbolicIndex", "Rule",
     "ScoreWeights", "SearchItem", "SearchResult",
 ]
-__version__ = "0.1.2"
-
+__version__ = "0.1.3"

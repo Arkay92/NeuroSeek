@@ -96,6 +96,28 @@ The default fused score is 50% semantic, 10% lexical, 15% symbolic, 8% hierarchy
 7% trust, and 10% evidence support, minus configurable contradiction and uncertainty
 penalties. Every weight can be replaced through `NeuroSeekConfig`.
 
+### Retrieval architecture
+
+```mermaid
+flowchart LR
+    Q[Query] --> N[Neural path]
+    Q --> S[Symbolic path]
+    N --> E[Query embedding]
+    E --> V[Vector candidates]
+    S --> M[Metadata constraints]
+    S --> F[Facts and rules]
+    V --> H[Hybrid scoring]
+    M --> H
+    F --> H
+    H --> C[Confidence and contradiction checks]
+    C --> R[Ranked results]
+    C --> X[Explanations and provenance]
+```
+
+The neural path finds semantically relevant candidates. The symbolic path determines
+whether those candidates satisfy explicit facts and constraints. Hybrid scoring combines
+both paths before confidence, contradiction, and explanation processing.
+
 ---
 
 ## Install
@@ -377,6 +399,21 @@ python -m build
 The test suite covers retrieval, symbolic constraints, explanations, persistence, batch
 indexing, deletion, and the duck-typed DocGun adapter.
 
+### Retrieval benchmark
+
+The included synthetic policy benchmark compares dense-only retrieval with the same index
+using required rules and metadata constraints:
+
+```bash
+python -m benchmarks.retrieval_quality
+```
+
+It reports Recall@k, Precision@k, reciprocal rank, symbolic constraint accuracy, and mean
+query latency for both configurations. The dataset intentionally contains current, stale,
+UK, and US policy variants so semantic similarity alone is not enough to select every
+correct result. Replace `benchmarks/synthetic_policy.json` or call `run(path)` to evaluate
+another corpus with the same schema.
+
 ---
 
 ## License
@@ -400,7 +437,7 @@ expected ranking and explanation, and a regression test for retrieval or reasoni
   author={Arkay92},
   url={https://github.com/Arkay92/NeuroSeek},
   year={2026},
-  version={0.1.2},
+  version={0.1.3},
 }
 ```
 

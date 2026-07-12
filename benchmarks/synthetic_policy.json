@@ -1,0 +1,47 @@
+{
+  "documents": [
+    {
+      "id": "notice-current-uk",
+      "text": "UK employees must provide four weeks written notice.",
+      "metadata": {"topic": "notice", "region": "uk", "is_current": true, "trust": 0.98}
+    },
+    {
+      "id": "notice-old-uk",
+      "text": "UK employees must provide two weeks written notice.",
+      "metadata": {"topic": "notice", "region": "uk", "is_current": false, "trust": 0.90}
+    },
+    {
+      "id": "notice-current-us",
+      "text": "US employees should give two weeks notice.",
+      "metadata": {"topic": "notice", "region": "us", "is_current": true, "trust": 0.96}
+    },
+    {
+      "id": "expenses-current-uk",
+      "text": "The current UK meal expense limit is thirty pounds per day.",
+      "metadata": {"topic": "expenses", "region": "uk", "is_current": true, "trust": 0.99}
+    },
+    {
+      "id": "expenses-old-uk",
+      "text": "The UK meal expense limit is twenty pounds per day.",
+      "metadata": {"topic": "expenses", "region": "uk", "is_current": false, "trust": 0.88}
+    },
+    {
+      "id": "expenses-current-us",
+      "text": "The current US meal expense limit is forty dollars per day.",
+      "metadata": {"topic": "expenses", "region": "us", "is_current": true, "trust": 0.97}
+    }
+  ],
+  "queries": [
+    {
+      "query": "How much notice must an employee give?",
+      "relevant_ids": ["notice-current-uk"],
+      "filters": {"region": "uk"}
+    },
+    {
+      "query": "What is the meal expense limit?",
+      "relevant_ids": ["expenses-current-uk"],
+      "filters": {"region": "uk"}
+    }
+  ]
+}
+
