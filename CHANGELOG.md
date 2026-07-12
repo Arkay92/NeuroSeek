@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.4 - 2026-07-12
+## 0.1.5 - 2026-07-12
 
 - Added dense-only versus dense-plus-rules retrieval benchmarks.
 - Added the visual retrieval architecture and benchmark documentation.
