@@ -400,7 +400,7 @@ expected ranking and explanation, and a regression test for retrieval or reasoni
   author={Arkay92},
   url={https://github.com/Arkay92/NeuroSeek},
   year={2026},
-  version={0.1.1},
+  version={0.1.2},
 }
 ```
 
