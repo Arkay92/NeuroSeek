@@ -2,10 +2,10 @@
 
 from .api import NeuroSymbolicIndex
 from .config import NeuroSeekConfig, ScoreWeights
-from .models import Condition, Fact, Rule, SearchItem, SearchResult
+from .models import AddReport, Condition, Fact, QueryConstraint, Rule, SearchItem, SearchResult
 
 __all__ = [
-    "Condition", "Fact", "NeuroSeekConfig", "NeuroSymbolicIndex", "Rule",
+    "AddReport", "Condition", "Fact", "NeuroSeekConfig", "NeuroSymbolicIndex", "QueryConstraint", "Rule",
     "ScoreWeights", "SearchItem", "SearchResult",
 ]
-__version__ = "0.1.5"
+__version__ = "0.1.6"

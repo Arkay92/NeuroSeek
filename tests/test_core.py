@@ -19,5 +19,7 @@ def test_persistence(tmp_path):
 def test_remove_and_batch():
     index=NeuroSymbolicIndex(dimensions=16)
     index.add_many([{"id":"a","text":"one"},{"id":"b","text":"two"}]); index.remove("a")
+    assert index.deleted_ids == {"a"}
+    assert all(result.id != "a" for result in index.search("one", use_rules=False))
+    index.compact()
     assert set(index.records) == {"b"}
-

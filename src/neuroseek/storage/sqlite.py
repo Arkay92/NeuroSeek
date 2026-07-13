@@ -8,6 +8,10 @@ class SQLiteRecordStore:
         self.connection.execute("CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, text TEXT NOT NULL, metadata TEXT NOT NULL, deleted INTEGER DEFAULT 0)")
     def put(self, item: SearchItem):
         self.connection.execute("INSERT OR REPLACE INTO records(id,text,metadata,deleted) VALUES(?,?,?,0)", (item.id, item.text, json.dumps(item.metadata))); self.connection.commit()
+    def put_many(self, items: list[SearchItem]):
+        rows = [(item.id, item.text, json.dumps(item.metadata)) for item in items]
+        with self.connection:
+            self.connection.executemany("INSERT OR REPLACE INTO records(id,text,metadata,deleted) VALUES(?,?,?,0)", rows)
     def get_many(self, ids: list[str]):
         output=[]
         for id in ids:
@@ -16,4 +20,3 @@ class SQLiteRecordStore:
         return output
     def remove(self, ids: list[str]):
         self.connection.executemany("UPDATE records SET deleted=1 WHERE id=?", ((x,) for x in ids)); self.connection.commit()
-

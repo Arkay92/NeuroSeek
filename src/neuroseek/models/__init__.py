@@ -1,6 +1,5 @@
-from .core import (Condition, EvidenceEdge, Fact, Rule, ScoreContribution,
-                   SearchExplanation, SearchItem, SearchResult)
+from .core import (AddReport, Condition, EvidenceEdge, Fact, QueryConstraint, Rule,
+                   ScoreContribution, SearchExplanation, SearchItem, SearchResult)
 
-__all__ = ["Condition", "EvidenceEdge", "Fact", "Rule", "ScoreContribution",
+__all__ = ["AddReport", "Condition", "EvidenceEdge", "Fact", "QueryConstraint", "Rule", "ScoreContribution",
            "SearchExplanation", "SearchItem", "SearchResult"]
-

@@ -4,15 +4,18 @@ import numpy as np
 def select_faiss_factory(count: int, dimensions: int, memory_saving: bool = False) -> str:
     if count < 50_000: return "Flat"
     if count < 1_000_000: return "HNSW32"
-    clusters = max(256, int(count**0.5))
+    clusters = max(256, int(8 * count**0.5))
     return f"IVF{clusters},PQ{max(8, dimensions // 16)}" if memory_saving else f"IVF{clusters},Flat"
 
 class FaissIndex:
-    def __init__(self, dimension: int, factory: str = "Flat"):
+    def __init__(self, dimension: int, factory: str = "Flat", *, ef_construction: int = 200, ef_search: int = 64):
         try: import faiss
         except ImportError as exc: raise ImportError("Install neuroseek[faiss]") from exc
         self.faiss, self.dimension, self.factory, self.ids = faiss, dimension, factory, []
         self.index = faiss.index_factory(dimension, factory, faiss.METRIC_INNER_PRODUCT)
+        if hasattr(self.index, "hnsw"):
+            self.index.hnsw.efConstruction = ef_construction
+            self.index.hnsw.efSearch = ef_search
     def _rebuild(self, vectors: np.ndarray, ids: list[str]):
         self.index.reset()
         if vectors.size:
@@ -36,4 +39,3 @@ class FaissIndex:
         self._rebuild(vectors[keep], [self.ids[i] for i in keep])
     def save(self, path: str | Path):
         self.faiss.write_index(self.index, str(path)); Path(str(path)+".ids").write_text("\n".join(self.ids))
-

@@ -25,6 +25,20 @@ class NeuroSeekConfig(BaseModel):
     contradiction_penalty: float = Field(0.20, ge=0)
     uncertainty_penalty: float = Field(0.0, ge=0)
     strict_required_rules: bool = True
+    sparse_enabled: bool = True
+    rrf_k: int = Field(60, gt=0)
+    minimum_semantic_score: float = Field(0.0, ge=0.0, le=1.0)
+    semantic_gate: float = Field(0.25, gt=0.0, le=1.0)
+    rerank_candidates: int = Field(30, ge=0)
+    query_cache_size: int = Field(256, ge=0)
+    hard_constraint_confidence: float = Field(0.85, ge=0.0, le=1.0)
+    contextual_embeddings: bool = True
+
+    @classmethod
+    def production(cls, **overrides) -> "NeuroSeekConfig":
+        values = {"embedding": "BAAI/bge-small-en-v1.5", "vector_backend": "faiss-hnsw"}
+        values.update(overrides)
+        return cls(**values)
 
     @classmethod
     def from_file(cls, path: str | Path) -> "NeuroSeekConfig":
@@ -36,4 +50,3 @@ class NeuroSeekConfig(BaseModel):
                 raise ImportError("Install PyYAML to read YAML configuration") from exc
             return cls.model_validate(yaml.safe_load(text))
         return cls.model_validate(json.loads(text))
-

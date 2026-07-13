@@ -1,47 +1,19 @@
 {
   "documents": [
-    {
-      "id": "notice-current-uk",
-      "text": "UK employees must provide four weeks written notice.",
-      "metadata": {"topic": "notice", "region": "uk", "is_current": true, "trust": 0.98}
-    },
-    {
-      "id": "notice-old-uk",
-      "text": "UK employees must provide two weeks written notice.",
-      "metadata": {"topic": "notice", "region": "uk", "is_current": false, "trust": 0.90}
-    },
-    {
-      "id": "notice-current-us",
-      "text": "US employees should give two weeks notice.",
-      "metadata": {"topic": "notice", "region": "us", "is_current": true, "trust": 0.96}
-    },
-    {
-      "id": "expenses-current-uk",
-      "text": "The current UK meal expense limit is thirty pounds per day.",
-      "metadata": {"topic": "expenses", "region": "uk", "is_current": true, "trust": 0.99}
-    },
-    {
-      "id": "expenses-old-uk",
-      "text": "The UK meal expense limit is twenty pounds per day.",
-      "metadata": {"topic": "expenses", "region": "uk", "is_current": false, "trust": 0.88}
-    },
-    {
-      "id": "expenses-current-us",
-      "text": "The current US meal expense limit is forty dollars per day.",
-      "metadata": {"topic": "expenses", "region": "us", "is_current": true, "trust": 0.97}
-    }
+    {"id":"notice-current-uk","text":"Employees are required to provide four weeks' written notice.","metadata":{"policy_id":"POL-UK-1042","document_type":"policy","topic":"notice","region":"uk","is_current":true,"status":"current","trust":0.98,"source_name":"Employee Handbook","hierarchy":["Leaving the Company","Notice Period"]}},
+    {"id":"notice-old-uk","text":"Employees are required to provide two weeks' written notice.","metadata":{"policy_id":"POL-UK-0991","document_type":"policy","topic":"notice","region":"uk","is_current":false,"status":"archived","trust":0.90}},
+    {"id":"notice-current-us","text":"Employees are required to provide two weeks' written notice.","metadata":{"policy_id":"POL-US-1042","document_type":"policy","topic":"notice","region":"us","is_current":true,"status":"current","trust":0.96}},
+    {"id":"notice-draft-uk","text":"Employees are required to provide six weeks' written notice.","metadata":{"policy_id":"POL-UK-DRAFT","document_type":"policy","topic":"notice","region":"uk","is_current":"draft","status":"draft","trust":0.60}},
+    {"id":"expenses-current-uk","text":"The current meal expense ceiling is thirty pounds per day.","metadata":{"policy_id":"EXP-UK-30","document_type":"policy","topic":"expenses","region":"uk","is_current":true,"status":"current","trust":0.99}},
+    {"id":"expenses-old-uk","text":"The meal expense ceiling is twenty pounds per day.","metadata":{"policy_id":"EXP-UK-20","document_type":"policy","topic":"expenses","region":"uk","is_current":false,"status":"archived","trust":0.88}},
+    {"id":"leave-current-uk","text":"Eligible parents may take up to fifty-two weeks of parental leave.","metadata":{"policy_id":"LEAVE-UK-52","document_type":"policy","topic":"parental leave","region":"uk","is_current":true,"status":"current","trust":0.99}},
+    {"id":"leave-current-us","text":"Eligible parents may take twelve weeks of parental leave.","metadata":{"policy_id":"LEAVE-US-12","document_type":"policy","topic":"parental leave","region":"us","is_current":true,"status":"current","trust":0.97}}
   ],
   "queries": [
-    {
-      "query": "How much notice must an employee give?",
-      "relevant_ids": ["notice-current-uk"],
-      "filters": {"region": "uk"}
-    },
-    {
-      "query": "What is the meal expense limit?",
-      "relevant_ids": ["expenses-current-uk"],
-      "filters": {"region": "uk"}
-    }
+    {"suite":"semantic_paraphrase","query":"How long before resignation?","relevant_ids":["notice-current-uk"],"forbidden_ids":["notice-old-uk","notice-current-us","notice-draft-uk"],"filters":{"region":"uk","is_current":true}},
+    {"suite":"exact_identifier","query":"POL-UK-1042","relevant_ids":["notice-current-uk"],"forbidden_ids":["notice-current-us"],"filters":{"region":"uk","is_current":true}},
+    {"suite":"constraint_collision","query":"Show the current UK parental leave policy","relevant_ids":["leave-current-uk"],"forbidden_ids":["leave-current-us"],"filters":{"region":"uk","is_current":true,"document_type":"policy"}},
+    {"suite":"adversarial_similarity","query":"What is the current UK employee notice period?","relevant_ids":["notice-current-uk"],"forbidden_ids":["notice-old-uk","notice-current-us","notice-draft-uk"],"filters":{"region":"uk","is_current":true,"document_type":"policy"}},
+    {"suite":"keyword_policy","query":"What is the UK meal expense ceiling?","relevant_ids":["expenses-current-uk"],"forbidden_ids":["expenses-old-uk"],"filters":{"region":"uk","is_current":true}}
   ]
 }
-

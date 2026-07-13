@@ -32,6 +32,17 @@ class Rule(BaseModel, frozen=True):
     reason: str = ""
     produces: Fact | None = None
 
+class QueryConstraint(BaseModel, frozen=True):
+    field: str
+    value: Any
+    confidence: float = Field(1.0, ge=0.0, le=1.0)
+    mode: Literal["hard", "soft"] = "hard"
+
+class AddReport(BaseModel):
+    added: int
+    replaced: int = 0
+    skipped: int = 0
+
 class ScoreContribution(BaseModel):
     name: str
     value: float
@@ -53,6 +64,10 @@ class SearchExplanation(BaseModel):
     contributions: list[ScoreContribution] = Field(default_factory=list)
     provenance: list[dict[str, Any]] = Field(default_factory=list)
     contradictions: list[str] = Field(default_factory=list)
+    dense_rank: int | None = None
+    sparse_rank: int | None = None
+    fusion_score: float = 0.0
+    applied_constraints: list[str] = Field(default_factory=list)
 
 class SearchResult(BaseModel):
     id: str
@@ -64,4 +79,3 @@ class SearchResult(BaseModel):
     confidence: float
     metadata: dict[str, Any]
     explanation: SearchExplanation | None = None
-

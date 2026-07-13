@@ -4,7 +4,7 @@ import numpy as np
 
 class Embedder(Protocol):
     dimension: int
-    def encode(self, texts: list[str]) -> np.ndarray: ...
+    def encode(self, texts: list[str], batch_size: int = 256) -> np.ndarray: ...
 
 def create_embedder(name: str, dimensions: int = 384) -> Embedder:
     if name == "hash":
@@ -15,4 +15,3 @@ def create_embedder(name: str, dimensions: int = 384) -> Embedder:
         return OpenAIEmbedder(name.split(":", 1)[1], dimensions)
     from .sentence_transformers import SentenceTransformerEmbedder
     return SentenceTransformerEmbedder(name)
-

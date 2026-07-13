@@ -21,16 +21,19 @@
 > **Install:** `pip install neuroseek`  
 > **Import:** `from neuroseek import NeuroSymbolicIndex`
 
-**NeuroSeek** combines vector similarity with lexical relevance, typed facts, symbolic
+**NeuroSeek** combines dense vectors and BM25 with lexical relevance, typed facts, symbolic
 rules, metadata constraints, hierarchy, source trust, evidence support, and contradiction
 penalties. It returns validated result models with separate relevance and confidence scores
 so a mathematically close chunk does not silently override the user's actual constraints.
 
-- Deterministic local hash embeddings and exact NumPy search by default.
+- Hybrid dense and BM25 candidate generation with reciprocal-rank fusion.
+- Deterministic local hash embeddings and exact NumPy search for tests and offline use.
 - Optional Sentence Transformers, OpenAI embeddings, and FAISS indexes.
 - Typed facts and constrained, explainable scoring rules.
 - Metadata, relationship, regular-expression, and temporal operators.
-- Required rules and query-specific symbolic goals.
+- Indexed hard constraints, soft preferences, and query-specific symbolic goals.
+- Optional CrossEncoder reranking after hard eligibility filtering.
+- Contextual embeddings, versioned caches, batched indexing, and tombstone compaction.
 - Independent confidence scoring and contradiction diagnostics.
 - Complete score attribution and source provenance for every result.
 - JSON snapshots and an optional SQLite record store.
@@ -81,14 +84,13 @@ those constraints part of retrieval rather than leaving them for the application
 
 ```text
 Query
-  -> Create a semantic query vector
-  -> Generate vector candidates
-  -> Apply metadata constraints
-  -> Evaluate required and scoring rules
-  -> Calculate lexical relevance
-  -> Measure hierarchy, trust, and evidence support
-  -> Detect conflicting facts
-  -> Fuse relevance and calculate confidence separately
+  -> Normalize query and extract high-confidence constraints
+  -> Generate dense, BM25, and metadata-filtered candidates
+  -> Fuse rankings with reciprocal-rank fusion
+  -> Enforce hard symbolic eligibility rules
+  -> Optionally rerank a bounded window with a CrossEncoder
+  -> Apply semantic-gated soft preferences
+  -> Calibrate confidence, evidence, and contextual contradictions
   -> Return ranked results with a complete explanation
 ```
 
@@ -96,27 +98,33 @@ The default fused score is 50% semantic, 10% lexical, 15% symbolic, 8% hierarchy
 7% trust, and 10% evidence support, minus configurable contradiction and uncertainty
 penalties. Every weight can be replaced through `NeuroSeekConfig`.
 
+Raw BM25 values are saturation-normalized before fusion, cosine scores are bounded, and
+symbolic contributions are semantic-gated. `fit_fusion_weights()` can learn non-negative
+normalized weights from labelled feature rows, while `ConfidenceCalibrator` provides
+dependency-free Platt scaling for held-out confidence labels.
+
 ### Retrieval architecture
 
 ```mermaid
 flowchart LR
-    Q[Query] --> N[Neural path]
-    Q --> S[Symbolic path]
-    N --> E[Query embedding]
-    E --> V[Vector candidates]
-    S --> M[Metadata constraints]
-    S --> F[Facts and rules]
-    V --> H[Hybrid scoring]
-    M --> H
-    F --> H
-    H --> C[Confidence and contradiction checks]
+    Q[Query] --> X[Constraint extraction]
+    Q --> D[Dense retrieval]
+    Q --> B[BM25 retrieval]
+    X --> M[Metadata postings]
+    D --> F[Reciprocal-rank fusion]
+    B --> F
+    M --> F
+    F --> H[Hard symbolic rules]
+    H --> R[Optional CrossEncoder]
+    R --> S[Vectorized scoring and soft rules]
+    S --> C[Confidence and contextual contradictions]
     C --> R[Ranked results]
     C --> X[Explanations and provenance]
 ```
 
-The neural path finds semantically relevant candidates. The symbolic path determines
-whether those candidates satisfy explicit facts and constraints. Hybrid scoring combines
-both paths before confidence, contradiction, and explanation processing.
+Dense retrieval handles paraphrases while BM25 preserves exact terms, names, dates, and
+identifiers. Symbolic rules enforce eligibility after fused candidate generation; they
+refine relevant results and are gated so metadata cannot rescue an irrelevant match.
 
 ---
 
@@ -288,13 +296,33 @@ neuroseek benchmark .neuroseek benchmark/queries.json
 from neuroseek import NeuroSymbolicIndex
 
 index = NeuroSymbolicIndex(
-    embedding="sentence-transformers/all-MiniLM-L6-v2",
+    embedding_backend="sentence-transformers",
+    embedding_model="BAAI/bge-small-en-v1.5",
     vector_backend="faiss-hnsw",
 )
 ```
 
 FAISS vectors are L2-normalized and searched with inner product for cosine similarity.
 The core package never installs FAISS or Torch unless their extras are explicitly selected.
+Hash embeddings remain the deterministic development backend; BGE with FAISS HNSW is the
+recommended production profile. `NeuroSeekConfig.production()` supplies those defaults.
+
+### Retrieve and rerank
+
+```python
+from neuroseek import NeuroSymbolicIndex
+from neuroseek.retrieval.reranking import CrossEncoderReranker
+
+index = NeuroSymbolicIndex(
+    embedding_backend="sentence-transformers",
+    embedding_model="BAAI/bge-small-en-v1.5",
+    vector_backend="faiss-hnsw",
+    reranker=CrossEncoderReranker(),
+)
+```
+
+The CrossEncoder sees only candidates that satisfy hard filters and required rules.
+`rerank_candidates` bounds the expensive window and defaults to 30.
 
 ---
 
@@ -408,11 +436,12 @@ using required rules and metadata constraints:
 python -m benchmarks.retrieval_quality
 ```
 
-It reports Recall@k, Precision@k, reciprocal rank, symbolic constraint accuracy, and mean
-query latency for both configurations. The dataset intentionally contains current, stale,
-UK, and US policy variants so semantic similarity alone is not enough to select every
-correct result. Replace `benchmarks/synthetic_policy.json` or call `run(path)` to evaluate
-another corpus with the same schema.
+It reports Recall@1/@3/@10, Precision@3, MRR, NDCG@10, constraint accuracy,
+forbidden-result rate, explanation fidelity, p50/p95 latency, indexing throughput, and
+peak memory per record. Separate suites cover semantic paraphrases, exact identifiers,
+constraint collisions, adversarial similarity, and keyword-heavy policies. Results compare
+dense-only, hybrid retrieval, and hybrid-plus-rules. Replace
+`benchmarks/synthetic_policy.json` or call `run(path)` to evaluate another corpus.
 
 ---
 
@@ -437,7 +466,7 @@ expected ranking and explanation, and a regression test for retrieval or reasoni
   author={Arkay92},
   url={https://github.com/Arkay92/NeuroSeek},
   year={2026},
-  version={0.1.5},
+  version={0.1.6},
 }
 ```
 
